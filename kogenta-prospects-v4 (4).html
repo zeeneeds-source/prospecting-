@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kogenta Global Prospect Intelligence v4</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE8;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --text-primary: #1A1916;
+  --text-secondary: #6B6860;
+  --text-muted: #9E9B94;
+  --accent: #1B4F72;
+  --accent-light: #D6E8F5;
+  --t1-bg: #D4E9F7; --t1-text: #0D2E45;
+  --t2-bg: #C8EBD8; --t2-text: #0D3320;
+  --t3-bg: #E5E3DC; --t3-text: #3A3830;
+  --inf-dm: #F0E6FA; --inf-dm-text: #4A1A7A;
+  --inf-inf: #FEF0D4; --inf-inf-text: #7A4A00;
+  --inf-ch: #E8F5EE; --inf-ch-text: #0D3320;
+  --red: #C0392B; --red-light: #FCEAE8;
+  --green: #1A6B3A; --green-light: #E8F5EE;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+/* HEADER */
+.header { background: var(--accent); padding: 28px 40px 0; }
+.header-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 20px; }
+.header-left h1 { font-family: 'DM Serif Display', serif; font-size: 28px; color: #fff; font-weight: 400; letter-spacing: -0.3px; }
+.header-left p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+.header-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.btn-primary { background: #fff; color: var(--accent); }
+.btn-primary:hover { background: #EDF4FA; }
+.btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+.btn-ghost:hover { background: rgba(255,255,255,0.2); }
+.btn-danger { background: var(--red-light); color: var(--red); }
+.btn-danger:hover { background: #f5c6c1; }
+.btn-success { background: var(--green-light); color: var(--green); }
+.btn-success:hover { background: #c5e8d3; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 0; padding-top: 4px; }
+.tab { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 10px 22px; color: rgba(255,255,255,0.6); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; }
+.tab:hover { color: rgba(255,255,255,0.9); }
+.tab.active { color: #fff; border-bottom-color: #fff; }
+
+/* CONTROLS */
+.controls-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 40px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+.search-wrap input { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 8px 12px 8px 34px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--text-primary); outline: none; }
+.search-wrap input:focus { border-color: var(--accent); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+.filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill:hover:not(.active) { background: var(--surface2); }
+
+/* STATS */
+.stats-bar { display: flex; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+.stat-item { flex: 1; background: var(--surface); padding: 12px 20px; display: flex; flex-direction: column; gap: 2px; }
+.stat-item .num { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+.stat-item .lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* MAIN */
+.main { padding: 24px 40px 60px; max-width: 1280px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* COMPANY CARDS */
+.company-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; box-shadow: var(--shadow); overflow: hidden; transition: box-shadow 0.2s; }
+.company-card:hover { box-shadow: var(--shadow-lg); }
+.card-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; user-select: none; flex-wrap: wrap; }
+.card-header:hover { background: var(--surface2); }
+.tier-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tier-dot.t1 { background: #2980B9; }
+.tier-dot.t2 { background: #27AE60; }
+.tier-dot.t3 { background: #95A5A6; }
+.tier-badge { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; }
+.t1-badge { background: var(--t1-bg); color: var(--t1-text); }
+.t2-badge { background: var(--t2-bg); color: var(--t2-text); }
+.t3-badge { background: var(--t3-bg); color: var(--t3-text); }
+.cat-badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--surface2); color: var(--text-secondary); border: 1px solid var(--border); flex-shrink: 0; }
+.region-badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; flex-shrink: 0; }
+.company-name { font-size: 14px; font-weight: 500; flex: 1; min-width: 100px; }
+.contact-count { font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+.card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.chevron { color: var(--text-muted); font-size: 11px; transition: transform 0.2s; flex-shrink: 0; }
+.chevron.open { transform: rotate(180deg); }
+.rationale { font-size: 12px; color: var(--text-secondary); padding: 8px 16px 10px; border-top: 1px solid var(--border); background: var(--surface2); font-style: italic; display: none; }
+.rationale.open { display: block; }
+.contacts-section { display: none; border-top: 1px solid var(--border); }
+.contacts-section.open { display: block; }
+.contacts-header { display: grid; grid-template-columns: 1.5fr 2fr 1fr 1fr 90px; gap: 8px; padding: 6px 16px; background: var(--surface2); font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.contact-row { display: grid; grid-template-columns: 1.5fr 2fr 1fr 1fr 90px; gap: 8px; padding: 9px 16px; border-bottom: 1px solid var(--border); align-items: center; font-size: 12px; transition: background 0.1s; }
+.contact-row:last-child { border-bottom: none; }
+.contact-row:hover { background: var(--surface2); }
+.contact-name { font-weight: 500; }
+.contact-title { color: var(--text-secondary); }
+.contact-email a { color: var(--accent); text-decoration: none; }
+.contact-email a:hover { text-decoration: underline; }
+.contact-email.na { color: var(--text-muted); font-style: italic; }
+.row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+/* INFLUENCE TIER BADGES */
+.inf-badge { font-size: 9px; font-weight: 500; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+.inf-dm { background: var(--inf-dm); color: var(--inf-dm-text); }
+.inf-inf { background: var(--inf-inf); color: var(--inf-inf-text); }
+.inf-ch { background: var(--inf-ch); color: var(--inf-ch-text); }
+
+/* PIPELINE STAGE */
+.stage-select { font-family: 'DM Sans', sans-serif; font-size: 10px; padding: 2px 5px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); color: var(--text-secondary); cursor: pointer; outline: none; }
+
+/* ADD CONTACT ROW */
+.add-contact-row { display: grid; grid-template-columns: 1.5fr 2fr 1fr 1fr 90px; gap: 8px; padding: 8px 16px; background: #F8FBF9; border-top: 1px dashed var(--border-strong); align-items: center; }
+.add-contact-row input, .add-contact-row select { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 5px; background: #fff; color: var(--text-primary); outline: none; width: 100%; }
+.add-contact-row input:focus, .add-contact-row select:focus { border-color: var(--accent); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 12px; padding: 28px; width: 560px; max-width: 95vw; box-shadow: var(--shadow-lg); position: relative; }
+.modal h2 { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 400; margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field.full { grid-column: 1/-1; }
+.form-field label { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-field input, .form-field select, .form-field textarea { font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--text-primary); outline: none; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--accent); }
+.form-field textarea { resize: vertical; min-height: 70px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text-muted); line-height: 1; }
+.modal-close:hover { color: var(--text-primary); }
+.icon-btn { background: none; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; padding: 4px 7px; font-size: 12px; color: var(--text-secondary); transition: all 0.15s; line-height: 1; }
+.icon-btn:hover { background: var(--surface2); border-color: var(--border-strong); }
+.icon-btn.del:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.icon-btn.edit:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state p { font-size: 14px; margin-top: 8px; }
+
+/* OUTREACH TEMPLATES */
+.templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; margin-top: 8px; }
+.template-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.template-header { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.template-title { font-size: 14px; font-weight: 500; flex: 1; }
+.template-tier { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+.touch-list { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+.touch { display: flex; gap: 10px; }
+.touch-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 10px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.touch-body { flex: 1; }
+.touch-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+.touch-text { font-size: 12px; color: var(--text-primary); line-height: 1.55; background: var(--surface2); border-radius: 6px; padding: 10px 12px; border: 1px solid var(--border); white-space: pre-wrap; }
+.copy-btn { font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; transition: all 0.15s; margin-top: 5px; }
+.copy-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.section-heading { font-family: 'DM Serif Display', serif; font-size: 20px; font-weight: 400; margin: 24px 0 8px; color: var(--text-primary); }
+.section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+
+/* PIPELINE STRATEGY */
+.strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 8px; }
+.strategy-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 18px 20px; }
+.strategy-card h3 { font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+.strategy-card p, .strategy-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.strategy-card ul { padding-left: 18px; margin-top: 6px; }
+.strategy-card li { margin-bottom: 3px; }
+.pipeline-stages { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.stage-pill { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 20px; background: var(--surface2); color: var(--text-secondary); border: 1px solid var(--border); }
+.stage-pill.s1 { background: #FEF0D4; color: #7A4A00; }
+.stage-pill.s2 { background: #D4E9F7; color: #0D2E45; }
+.stage-pill.s3 { background: #EEF2FF; color: #3730A3; }
+.stage-pill.s4 { background: #F0E6FA; color: #4A1A7A; }
+.stage-pill.s5 { background: #D4E9F7; color: #0D2E45; }
+.stage-pill.s6 { background: #C8EBD8; color: #0D3320; }
+.stage-pill.s7 { background: var(--green-light); color: var(--green); }
+.stage-pill.s8 { background: #1A6B3A; color: #fff; }
+
+@media (max-width: 700px) {
+  .header-top { flex-direction: column; align-items: flex-start; }
+  .controls-bar { padding: 12px 16px; }
+  .main { padding: 16px; }
+  .stats-bar { display: grid; grid-template-columns: 1fr 1fr; }
+  .contacts-header, .contact-row, .add-contact-row { grid-template-columns: 1fr 1fr; }
+  .contacts-header span:nth-child(3), .contacts-header span:nth-child(4), .contacts-header span:nth-child(5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <h1>Kogenta Global Prospect Intelligence</h1>
+      <p id="last-saved">No changes saved yet</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="exportData()">&#8595; Export CSV</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">&#8593; Import CSV<input type="file" accept=".csv" style="display:none" onchange="importData(event)"></label>
+      <button class="btn btn-primary" onclick="openAddCompany()">+ Add company</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('prospects',this)">Prospects</button>
+    <button class="tab" onclick="switchTab('templates',this)">Outreach Templates</button>
+    <button class="tab" onclick="switchTab('strategy',this)">Pipeline Strategy</button>
+  </div>
+</div>
+
+<div id="tab-prospects" class="tab-panel active">
+  <div class="controls-bar">
+    <div class="search-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="searchBox" placeholder="Search companies or contacts..." oninput="render()">
+    </div>
+    <div class="filter-group" id="tierFilters">
+      <button class="pill active" onclick="setTierFilter(this,'all')">All tiers</button>
+      <button class="pill" onclick="setTierFilter(this,'1')">Tier 1</button>
+      <button class="pill" onclick="setTierFilter(this,'2')">Tier 2</button>
+      <button class="pill" onclick="setTierFilter(this,'3')">Tier 3</button>
+    </div>
+    <div class="filter-group" id="regionFilters">
+      <button class="pill active" onclick="setRegionFilter(this,'all')">All regions</button>
+      <button class="pill" onclick="setRegionFilter(this,'UK')">UK</button>
+      <button class="pill" onclick="setRegionFilter(this,'EU')">EU</button>
+      <button class="pill" onclick="setRegionFilter(this,'US')">US</button>
+    </div>
+    <div class="filter-group" id="catFilters"></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><span class="num" id="s-cos">0</span><span class="lbl">Companies</span></div>
+    <div class="stat-item"><span class="num" id="s-contacts">0</span><span class="lbl">Contacts</span></div>
+    <div class="stat-item"><span class="num" id="s-t1">0</span><span class="lbl">Tier 1</span></div>
+    <div class="stat-item"><span class="num" id="s-showing">0</span><span class="lbl">Showing</span></div>
+  </div>
+
+  <div class="main">
+    <div id="mainList"></div>
+  </div>
+</div>
+
+<div id="tab-templates" class="tab-panel">
+  <div class="main">
+    <p class="section-heading">Outreach Templates</p>
+    <p class="section-sub">Four-touch LinkedIn sequence tailored by influence tier. Copy each message directly into Sales Navigator.</p>
+
+    <div class="templates-grid" id="templatesGrid"></div>
+  </div>
+</div>
+
+<div id="tab-strategy" class="tab-panel">
+  <div class="main">
+    <p class="section-heading">Sales Pipeline Build Strategy</p>
+    <p class="section-sub">300+ contacts across UK, EU and US. Target 15 to 20 first conversations within 90 days and 5 to 8 active evaluations by end of Q3 2026.</p>
+
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <h3>Objective</h3>
+        <p>Build a qualified pipeline of 300 to 400 contacts across 25+ target accounts, segmented by decision maker, influencer and champion, across UK, EU and US markets.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Tier 1: HoldCos and Agencies</h3>
+        <ul>
+          <li><strong>HoldCos:</strong> WPP, Omnicom, Publicis, IPG, Havas, Dentsu, Stagwell</li>
+          <li><strong>HoldCo brands:</strong> EssenceMediacom, Mindshare, Wavemaker, MG OMD, PHD, Havas Media, Initiative, KINESSO, Assembly, Posterscope, Kinetic, SMG</li>
+          <li><strong>Independent agencies:</strong> the7stars, Goodstuff, Medialab, Talon, MiQ, Bountiful Cow, Republic of Media, The Specialist Works</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h3>Tier 2: FMCG, OOH, Research and CTV</h3>
+        <ul>
+          <li><strong>Grocery / FMCG:</strong> Co-op, Tesco, Sainsbury's, Ocado, Boots, M&amp;S, Waitrose, Asda, Morrisons, Lidl, Aldi</li>
+          <li><strong>DOOH / OOH:</strong> Ocean Outdoor, Clear Channel, JCDecaux, Global, Rapport</li>
+          <li><strong>Market Research:</strong> Kantar, Nielsen, Ipsos, WARC</li>
+          <li><strong>CTV:</strong> LG Ads, Samsung Ads, Channel 4, ITV, Sky Media</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h3>Tier 3: Programmatic and Research</h3>
+        <ul>
+          <li><strong>Programmatic vendors:</strong> The Trade Desk, Xandr, PubMatic, Magnite, LiveRamp, IAS, DoubleVerify, Index Exchange</li>
+          <li><strong>Market Research:</strong> YouGov, Mintel, Euromonitor, GfK</li>
+        </ul>
+        <p style="margin-top:8px">Long cycle, relationship and integration-led. Prioritise only when Tier 1 and 2 pipelines are flowing.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Contact mapping per account</h3>
+        <ul>
+          <li>1 decision maker (budget and commercial authority)</li>
+          <li>1 influencer (technical and strategic evaluation)</li>
+          <li>1 champion (day-to-day advocacy)</li>
+        </ul>
+        <p style="margin-top:8px">Three contacts per account means a single cold contact going quiet does not kill the opportunity.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Proposition by role</h3>
+        <ul>
+          <li><strong>Decision makers:</strong> Commercial outcomes, competitive differentiation, pitch-winning capability</li>
+          <li><strong>Influencers:</strong> KCI indices, OD flow, busyness layers, programmatic audience export</li>
+          <li><strong>Champions:</strong> Explorer tool, ease of use, career value, day-to-day problem solving</li>
+        </ul>
+      </div>
+      <div class="strategy-card">
+        <h3>Pipeline stages</h3>
+        <div class="pipeline-stages">
+          <span class="stage-pill s1">Identified</span>
+          <span class="stage-pill s2">Connected</span>
+          <span class="stage-pill s3">Engaged</span>
+          <span class="stage-pill s4">Qualified</span>
+          <span class="stage-pill s5">Meeting booked</span>
+          <span class="stage-pill s6">Active evaluation</span>
+          <span class="stage-pill s7">Commercial conversation</span>
+          <span class="stage-pill s8">Closed</span>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <h3>Priority job titles</h3>
+        <p><strong>Decision makers:</strong> CDO, CSO, MD, CEO, Managing Partner, Head of Investment, Head of Programmatic, Head of Planning</p>
+        <p style="margin-top:6px"><strong>Influencers:</strong> Head of Insight, Head of Analytics, Head of OOH/DOOH, Head of Audience, Biddable Director, Business Director (Digital/Data)</p>
+        <p style="margin-top:6px"><strong>Champions:</strong> Associate Director, Digital Account Director, Programmatic AD, Planning Manager, Audience Manager</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Content infrastructure needed</h3>
+        <ul>
+          <li>Agency-facing one-pager (OOH, programmatic, retail, measurement)</li>
+          <li>Kogenta Explorer live demo or recorded walkthrough</li>
+          <li>2 to 3 proof points (WPP EU5 licence, Publicis relationship)</li>
+          <li>LinkedIn content plan: 2 to 3 posts per week on geo-contextual and retail media themes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPANY MODAL -->
+<div class="modal-overlay" id="companyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#215;</button>
+    <h2 id="modalTitle">Add company</h2>
+    <div class="form-grid">
+      <div class="form-field full"><label>Company name</label><input type="text" id="f-name" placeholder="e.g. PHD Media UK"></div>
+      <div class="form-field"><label>Tier</label>
+        <select id="f-tier">
+          <option value="1">Tier 1 — act now</option>
+          <option value="2">Tier 2 — next 60 days</option>
+          <option value="3">Tier 3 — pipeline</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Category</label>
+        <select id="f-cat">
+          <option>HoldCo</option>
+          <option>HoldCo brand</option>
+          <option>Independent agency</option>
+          <option>Grocery / FMCG</option>
+          <option>DOOH / OOH</option>
+          <option>Market Research</option>
+          <option>CTV</option>
+          <option>Programmatic vendor</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Region</label>
+        <select id="f-region">
+          <option>UK</option>
+          <option>EU</option>
+          <option>US</option>
+          <option>Global</option>
+        </select>
+      </div>
+      <div class="form-field full"><label>Rationale</label><textarea id="f-rationale" placeholder="Why is this account relevant to Kogenta?"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany()">Save company</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeContactModal()">&#215;</button>
+    <h2 id="contactModalTitle">Edit contact</h2>
+    <div class="form-grid">
+      <div class="form-field full"><label>Full name</label><input type="text" id="cf-name" placeholder="e.g. Sarah Harding"></div>
+      <div class="form-field full"><label>Job title</label><input type="text" id="cf-title" placeholder="e.g. Insight Director"></div>
+      <div class="form-field full"><label>Email</label><input type="email" id="cf-email" placeholder="e.g. sarah@agency.com"></div>
+      <div class="form-field"><label>Influence tier</label>
+        <select id="cf-inf">
+          <option value="dm">Decision maker</option>
+          <option value="inf">Influencer</option>
+          <option value="ch">Champion</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Pipeline stage</label>
+        <select id="cf-stage">
+          <option value="identified">Identified</option>
+          <option value="connected">Connected</option>
+          <option value="engaged">Engaged</option>
+          <option value="qualified">Qualified</option>
+          <option value="meeting">Meeting booked</option>
+          <option value="evaluation">Active evaluation</option>
+          <option value="commercial">Commercial conversation</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="form-field full"><label>LinkedIn URL</label><input type="text" id="cf-li" placeholder="https://linkedin.com/in/..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeContactModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save contact</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// uid() must be defined first - called in DATA and TEMPLATES initialisers
+function uid(){return Math.random().toString(36).slice(2,9);}
+
+// - OUTREACH TEMPLATES DATA -
+const TEMPLATES = [
+  {
+    tier: 'Decision makers',
+    tierClass: 'inf-dm',
+    audience: 'CDO, CSO, MD, CEO, Managing Partner',
+    touches: [
+      { label: 'LinkedIn connection note (300 chars)', timing: 'Day 0', text: `Hi [Name], I lead BD at Kogenta, a geo-contextual intelligence platform working with WPP, Publicis and MiQ. We help agencies unlock movement and location data for planning, activation and measurement. Would love to connect and share what we're building.` },
+      { label: 'First message post-connection', timing: 'Day 5 to 7', text: `Hi [Name], thanks for connecting.\n\nKogenta sits at the intersection of geo-contextual intelligence and media, supplying movement data, KCI audience indices and Origin-Destination flow modelling to agency and brand teams across the UK and EU.\n\nWe're currently working with data and strategy leads at WPP and Publicis to integrate our location layer into planning and programmatic workflows, and I wanted to explore whether there's a conversation worth having at [Agency].\n\nAre you currently thinking about how movement and footfall data feeds into your data strategy or client planning offer?\n\nHappy to share a quick overview if useful.\n\nZee Ahmad, VP BD, Kogenta` },
+      { label: 'Value add', timing: 'Day 14 to 21', text: `Hi [Name], thought this might be relevant given your role.\n\nOne challenge we hear consistently from agency data leads is that store-level and catchment data tends to sit in a silo, disconnected from programmatic activation or OOH planning. Kogenta's movement layer bridges that, giving planning teams a live geo-contextual signal that runs from insight through to audience export and campaign measurement.\n\nWe recently mapped retail catchment distortion for a major grocery client across 300 stores, showing how real-world movement diverged significantly from assumed catchment radii. The implications for media planning were significant.\n\nIf that kind of capability is relevant to any briefs you're currently running or pitching, I'd be glad to walk through how it works in practice.` },
+      { label: 'Direct ask', timing: 'Day 28 to 35', text: `Hi [Name], I'll keep this brief.\n\nKogenta is being evaluated by several UK and EU agency groups as a geo-contextual data layer for planning and activation. Given [Agency]'s position in the market, I think there's a genuinely interesting conversation to be had.\n\nWould a 20-minute call work to explore whether our movement intelligence has a fit with your current data or client priorities? I can also set up a live Explorer demo if that's more useful as a starting point.` }
+    ]
+  },
+  {
+    tier: 'Influencers',
+    tierClass: 'inf-inf',
+    audience: 'Head of Programmatic, Head of Planning, Head of OOH, Head of Insight, Head of Analytics, Business Directors',
+    touches: [
+      { label: 'LinkedIn connection note (300 chars)', timing: 'Day 0', text: `Hi [Name], I work with planning and programmatic leads at agencies including MiQ, WPP and Publicis on geo-contextual data and movement intelligence. Kogenta powers audience, OOH and retail briefs with real-world location signals. Keen to connect and share.` },
+      { label: 'First message post-connection', timing: 'Day 5 to 7', text: `Hi [Name], thanks for connecting.\n\nKogenta builds geo-contextual intelligence for media planning and activation. Our movement data powers a few different use cases that tend to resonate with planning and programmatic teams:\n\n- Origin-Destination flow modelling for OOH and DOOH route and format selection\n- KCI audience quality indices layered into programmatic targeting\n- Busyness and footfall layers for real-time contextual activation\n- Retail catchment and store-level movement for grocery and retail briefs\n\nWe work with teams at WPP, Publicis and MiQ, and I'm curious whether any of these map to briefs or mandates you're currently working on at [Agency].\n\nWorth a quick conversation?` },
+      { label: 'Value add', timing: 'Day 14 to 21', text: `Hi [Name], a follow-up thought based on what you do at [Agency].\n\nWe recently ran a geo-contextual analysis for an OOH brief where the client wanted to understand how people move between home locations and key retail destinations across the UK. Using Kogenta's OD flow layer, the planning team was able to rank formats by actual audience movement patterns rather than panel-based proximity estimates. It changed which sites made the plan.\n\nI thought it might be worth sharing as an example of how movement data can directly affect planning decisions rather than just informing them post-campaign.\n\nHappy to share the detail or walk through how it applies to retail, DOOH or programmatic briefs you're working on.` },
+      { label: 'Direct ask', timing: 'Day 28 to 35', text: `Hi [Name], following up one last time.\n\nThe most direct way to see what Kogenta does is a 15-minute live walkthrough of Kogenta Explorer, our white-label GIS tool. You can see movement flows, catchment maps, busyness layers and audience index outputs in real time, filtered to any geography or retail context you choose.\n\nIf you have a brief or market that would make for a useful demo context, bring it along and we can run it live. Would that work for a call in the next couple of weeks?` }
+    ]
+  },
+  {
+    tier: 'Champions',
+    tierClass: 'inf-ch',
+    audience: 'Associate Directors, Account Directors, Planning Managers, Audience Managers',
+    touches: [
+      { label: 'LinkedIn connection note (300 chars)', timing: 'Day 0', text: `Hi [Name], I'm at Kogenta, a location intelligence platform used by agency teams for OOH planning, programmatic audience targeting and retail catchment analysis. Always good to connect with people working at the sharp end of planning and activation.` },
+      { label: 'First message post-connection', timing: 'Day 5 to 7', text: `Hi [Name], thanks for connecting.\n\nI lead BD at Kogenta. We build movement and geo-contextual data tools that agency teams use day to day for briefs across OOH, programmatic and retail media.\n\nTwo things that tend to get people interested:\n\n- Kogenta Explorer: a GIS tool where you can visualise movement flows, footfall patterns and audience quality indices across any UK or EU geography\n- Programmatic audience export: movement-derived audiences pushed directly into DSPs for activation\n\nIf either of those sounds useful for briefs you're running, I'd love to show you how it works. Takes about 15 minutes and is much easier to see than to describe.` },
+      { label: 'Value add', timing: 'Day 14 to 21', text: `Hi [Name], a quick one.\n\nSomething that comes up a lot with planners and activation leads is the gap between the audience you target and the audience that actually shows up in the physical world, especially for retail, QSR and FMCG briefs.\n\nKogenta's movement layer helps close that gap by showing where people actually go, when, and how often, which feeds directly into smarter format selection for OOH, better audience segmentation for programmatic, and more accurate measurement post-campaign.\n\nIf you're working on anything where footfall or real-world movement is relevant, I'm happy to run a quick demo against your brief.` },
+      { label: 'Direct ask', timing: 'Day 28 to 35', text: `Hi [Name], last nudge from me on this.\n\nIf Kogenta's movement data is ever relevant to a brief you're working on, a quick Explorer demo is the best way to see it. You can bring a live market, a retail client or an OOH geography and we'll run the data against it in real time.\n\n15 minutes, no slides. Let me know if that works.` }
+    ]
+  }
+];
+
+// - DATA -
+// TIER 1: HoldCos | Brands within Holding Companies | Independent Agencies
+// TIER 2: Grocery/FMCG | DOOH/OOH | Market Research | CTV
+// TIER 3: Programmatic Vendors | Market Research
+let DATA = [
+  {id:uid(),c:"WPP plc",t:1,cat:"HoldCo",region:"UK",r:"World's largest advertising group and existing Kogenta reference network via EssenceMediacom. Group-level data and technology leads are the entry point for an EU5 data licensing conversation at scale.",contacts:[{id:uid(),n:"Mark Read",tt:"CEO",e:"mark.read@wpp.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Stephan Pretorius",tt:"Chief Technology Officer",e:"stephan.pretorius@wpp.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Karen Blackett",tt:"President, WPP UK",e:"karen.blackett@wpp.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Omnicom Group",t:1,cat:"HoldCo",region:"UK",r:"Omnicom Media Group (OMG) is the media arm covering OMD, PHD and MG OMD. Group-level technology and data partnerships sit with OMG leadership.",contacts:[{id:uid(),n:"Florian Adamski",tt:"CEO, Omnicom Media Group",e:"florian.adamski@omnicommediagroup.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Philippa Brown",tt:"CEO, OMG UK",e:"philippa.brown@omnicommediagroup.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Publicis Groupe",t:1,cat:"HoldCo",region:"UK",r:"Existing Kogenta credibility signal via Publicis relationship. Epsilon and Publicis Media are the relevant divisions.",contacts:[{id:uid(),n:"Arthur Sadoun",tt:"Chairman and CEO",e:"arthur.sadoun@publicisgroupe.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Natalie Cummins",tt:"CEO, Publicis Media UK",e:"natalie.cummins@publicismedia.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"IPG (Interpublic Group)",t:1,cat:"HoldCo",region:"UK",r:"IPG owns Initiative, UM, KINESSO and Mediabrands. KINESSO is the data and technology arm most relevant to Kogenta.",contacts:[{id:uid(),n:"Philippe Krakowsky",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Arun Kumar",tt:"Global CEO KINESSO and Chief Data Officer IPG",e:"arun.kumar@ipgkinesso.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Eileen Kiernan",tt:"Global CEO, Mediabrands",e:"eileen.kiernan@mediabrands.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Havas Group",t:1,cat:"HoldCo",region:"UK",r:"Havas Group UK covers Havas Media, Arena and the Havas Programmatic Hub. Group-level data and technology decisions include the Converged data platform.",contacts:[{id:uid(),n:"Patrick Affleck",tt:"CEO, Havas Media Group UK and Ireland",e:"patrick.affleck@havasmg.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"James Gyngell",tt:"EVP, Global Partnerships",e:"james.gyngell@havasmg.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Dentsu International",t:1,cat:"HoldCo",region:"UK",r:"Dentsu covers Carat, iProspect, Posterscope and Merkle. The group-level data and CX practice is the right level for a platform data conversation.",contacts:[{id:uid(),n:"Angela Tangas",tt:"CEO, Dentsu UK and Ireland",e:"angela.tangas@dentsu.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Will Swayne",tt:"Global President, Performance",e:"will.swayne@dentsu.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Stagwell Inc.",t:1,cat:"HoldCo",region:"US",r:"Challenger holdco operating Assembly, 72andSunny and other agencies. Glenn Ebert (VP Head of Strategic Planning UK) and Mike Karam (CSO Global Solutions) are the UK and group entry points.",contacts:[{id:uid(),n:"Mark Penn",tt:"Chairman and CEO",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Glenn Ebert",tt:"VP, Head of Strategic Planning UK",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/glennebert/"},{id:uid(),n:"Mike Karam",tt:"CSO, Global Solutions",e:"",inf:"dm",stage:"identified",li:""}]},
+
+  // - BRANDS WITHIN HOLDING COMPANIES -
+  {id:uid(),c:"EssenceMediacom",t:1,cat:"HoldCo brand",region:"UK",r:"WPP's largest UK media agency and a current Kogenta reference account. Gill Reid (Head of OOH), Owain Wilson (Head of Data and Technology) and David Beale (CDO Worldwide) are the highest-value targets.",contacts:[{id:uid(),n:"Gill Reid",tt:"Partner, Head of Out of Home",e:"gill.reid@essencemediacom.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Owain Wilson",tt:"Managing Partner, Head of Data and Technology",e:"owain.wilson@essencemediacom.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"David Beale",tt:"Chief Data Officer, Worldwide",e:"david.beale@essencemediacom.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Emily Clemo",tt:"Data, Tech and Strategy Director",e:"emily.clemo@essencemediacom.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Stephanie Rawsterne",tt:"OOH Account Director",e:"stephanie.rawsterne@essencemediacom.com",inf:"ch",stage:"identified",li:""},{id:uid(),n:"Nate Barker",tt:"Senior Associate Director, OOH",e:"nate.barker@essencemediacom.com",inf:"ch",stage:"identified",li:""},{id:uid(),n:"Jane Christian",tt:"Managing Director, Analytics and Insight",e:"jane.christian@essencemediacom.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Mindshare",t:1,cat:"HoldCo brand",region:"UK",r:"WPP's global media agency network. Strong retail and FMCG client roster.",contacts:[{id:uid(),n:"Jem Lloyd-Williams",tt:"CEO, UK",e:"jem.lloyd-williams@mindshareworld.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Adam Sheridan",tt:"Head of Data and Technology",e:"adam.sheridan@mindshareworld.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Helen McRae",tt:"Chair, UK",e:"helen.mcrae@mindshareworld.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Wavemaker",t:1,cat:"HoldCo brand",region:"UK",r:"WPP's growth-focused media agency. Key targets across data, planning and digital investment layers.",contacts:[{id:uid(),n:"Toby Jenner",tt:"Global CEO",e:"toby.jenner@wmglobal.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Sarah Kenny",tt:"Head of Data and Technology Planning",e:"sarah.kenny@wmglobal.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Harry Beevor",tt:"Programmatic Account Director",e:"harry.beevor@wmglobal.com",inf:"ch",stage:"identified",li:""},{id:uid(),n:"Lauren Greenhough",tt:"Strategy and Planning Director",e:"lauren.greenhough@wmglobal.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Emma Slater",tt:"Regional Managing Director",e:"emma.slater@wmglobal.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"MG OMD",t:1,cat:"HoldCo brand",region:"UK",r:"Omnicom's flagship UK media agency. Tom Nash (CDO), Cristiane Bicca (Data Solutions BD) and Nick Runciman (Head of Programmatic Ops) are the sharpest entry points.",contacts:[{id:uid(),n:"Tom Nash",tt:"Chief Digital Officer",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/tom-nash-a4313415/"},{id:uid(),n:"Cristiane Bicca",tt:"Data Solutions Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/cristiane-bicca-a435b824/"},{id:uid(),n:"Nick Runciman",tt:"Head of Programmatic Operations",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/nick-runciman-05032b9b/"},{id:uid(),n:"Amanda Becher",tt:"Head of Digital",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/amanda-becher-81113b64/"},{id:uid(),n:"Helen Brain",tt:"Comms Strategy Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/helenbrain/"},{id:uid(),n:"Charles P.",tt:"Programmatic Business Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Maor Dahan",tt:"Programmatic Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/maor-dahan-88247a88/"},{id:uid(),n:"Rachel Waine",tt:"Head of Digital Development",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/rachel-waine-34b3a37/"},{id:uid(),n:"Blair Raynor",tt:"Effectiveness Business Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Natalie Hawkins",tt:"Paid Social Business Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"David Bratt",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Tom Cocker",tt:"Executive Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/tom-cocker-28932026/"},{id:uid(),n:"Glenn Burchnall",tt:"Executive Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/glenn-burchnall-2b755510/"},{id:uid(),n:"Asa D.",tt:"Head of Digital",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/asadargue/"}]},
+  {id:uid(),c:"PHD Media",t:1,cat:"HoldCo brand",region:"UK",r:"OMG's strategy-led media agency. Rohan Tambyrajah (Worldwide CSO) and Louise Twycross-Lewis (MP Head of Insight) are priority targets.",contacts:[{id:uid(),n:"Rohan Tambyrajah",tt:"Worldwide Chief Experience Officer and EMEA CSO",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/rohantambyrajah/"},{id:uid(),n:"Chris Appleton",tt:"Head of Programmatic",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Louise Twycross-Lewis",tt:"Managing Partner, Head of Insight",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/louise-twycross-lewis-1b655b2/"},{id:uid(),n:"Paul Cuckoo",tt:"Worldwide Head of Analytics",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/paul-cuckoo/"},{id:uid(),n:"Jon Kershaw",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/jonkershaw/"},{id:uid(),n:"Matt Prentis",tt:"Head of Planning",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/matthewprentis/"},{id:uid(),n:"David Middleton",tt:"Head of Digital Investment and Trading",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Yann Abbott",tt:"Head of Digital Activations",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/yann-abbott-a309a39/"},{id:uid(),n:"Sophie Strong",tt:"Managing Partner, Joint Head of Media Experience",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/sophie-strong-8b38a052/"},{id:uid(),n:"Scott Webb",tt:"Head of Partnerships",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/scott-webb-ba02b73a/"},{id:uid(),n:"George Henry",tt:"Planning Associate Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/george-henry-422311124/"},{id:uid(),n:"Roisin O Hara",tt:"Digital Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/roisin-o-hara-852b46102/"},{id:uid(),n:"Peggy Pak",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Mari Docter",tt:"EVP, Head of Analytics and Marketing Science",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/maridocter/"},{id:uid(),n:"Skye Yang",tt:"Executive Director, Marketing Science",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/skyeyang/"}]},
+  {id:uid(),c:"Havas Media UK",t:1,cat:"HoldCo brand",region:"UK",r:"Havas Group's main UK media agency. Layla Malki (Director of Programmatic) and Ailsa Buckley (MD) are the priority targets.",contacts:[{id:uid(),n:"Ailsa Buckley",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/ailsa-buckley-7a460441/"},{id:uid(),n:"Abi Ward",tt:"Deputy Managing Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/abi-ward-9304271b/"},{id:uid(),n:"Layla Malki",tt:"Director of Programmatic",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/layla-malki-a760189b/"},{id:uid(),n:"Victoria Blount",tt:"Biddable Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/victoriablount/"},{id:uid(),n:"Eleanor Mitchell",tt:"MX Planning Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/eleanor-mitchell-7857b92b/"},{id:uid(),n:"Amanda Conner",tt:"Group Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/amanda-conner-680a3719/"},{id:uid(),n:"Andrew Darby",tt:"Group Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/andrew-darby-29b00023/"},{id:uid(),n:"Jo Butler",tt:"Group Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/jo-butler-8ba673157/"},{id:uid(),n:"Rachel Biscombe",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/rachel-biscombe-63aaa2140/"},{id:uid(),n:"Helen Zamorski",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/helen-zamorski-b3a852a1/"},{id:uid(),n:"Arda Ozcan",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/arda-ozcan/"},{id:uid(),n:"Rupert Holbrook",tt:"Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/rupert-holbrook-3642b7107/"},{id:uid(),n:"Jake Moores",tt:"Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/jake-moores-135416195/"},{id:uid(),n:"Louis Monckton",tt:"Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/louis-monckton-66a8b193/"},{id:uid(),n:"Madeleine Pollack",tt:"AV Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/madeleine-pollack-305155101/"}]},
+  {id:uid(),c:"Initiative",t:1,cat:"HoldCo brand",region:"UK",r:"IPG Mediabrands' UK media agency. Rachel Coffey (CSO UK) and Fritha Hookway (CSO EMEA) are key decision makers.",contacts:[{id:uid(),n:"Rachel Coffey",tt:"Chief Strategy Officer UK",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/rachel-coffey-622924130/"},{id:uid(),n:"Sharon Dhillon",tt:"Managing Director",e:"sharon.dhillon@initiative.com",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/sharon-dhillon-99681813/"},{id:uid(),n:"Fritha Hookway",tt:"Chief Strategy Officer, EMEA",e:"fritha.hookway@initiative.com",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/frithahookway/"},{id:uid(),n:"Raul Aliaga",tt:"Group Director, Digital Partnerships and Audience Solutions",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/raul-aliaga-ab8280/"},{id:uid(),n:"Matthew Mehr",tt:"Group Strategy Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/matthew-mehr-34411620/"},{id:uid(),n:"Karan Kukreja",tt:"Global Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/karan-kukreja-136a6b22/"},{id:uid(),n:"Britney Christian",tt:"Group Director, US Strategy",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Josi ah Mace",tt:"Director, Creative Partnerships, Nike EMEA",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/josiahmace/"},{id:uid(),n:"Charles Martin",tt:"Group Director, Analytics and Client Solutions",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/charles-martin-strategy/"},{id:uid(),n:"Brad Feather",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/brad-feather-85996b1a/"},{id:uid(),n:"Tiffany Lo",tt:"Group Director, Business Leadership and Planning",e:"",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"KINESSO",t:1,cat:"HoldCo brand",region:"UK",r:"IPG's technology-driven performance marketing arm. Abdul Hafez (Product Director UK) and Alina Dasgupta (Director BD Innovation Partnerships) are the sharpest targets.",contacts:[{id:uid(),n:"Abdul Hafez",tt:"Product Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/abdul-hafez-073445a7/"},{id:uid(),n:"Jessica Coates",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/jessica-coates/"},{id:uid(),n:"Alina Dasgupta",tt:"Director, BD Innovation Partnerships",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/alinadasgupta/"},{id:uid(),n:"Ludovic Silva",tt:"Managing Director, France",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/ludovicsilva/"},{id:uid(),n:"Sandeep Gourkanti",tt:"Director, Programmatic",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/sandeep-gourkanti-76366a10b/"},{id:uid(),n:"Clement Gibson",tt:"Associate Director, Programmatic",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/clement-gibson-92280b15b/"},{id:uid(),n:"Matthijs Schakenbos",tt:"Director, Product Management",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/schakenbos/"},{id:uid(),n:"Khwaja Jalal Sediqi",tt:"Associate Director, Data Analytics",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/khwaja-jalal-sediqi-8323946b/"},{id:uid(),n:"Sara Alvarez",tt:"Associate Director, Global Product Strategy and Innovation",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Michael H.",tt:"Commerce Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/michaelhppc/"},{id:uid(),n:"Candice Hurst",tt:"Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/candice-hurst-99625753/"}]},
+  {id:uid(),c:"Assembly Global",t:1,cat:"HoldCo brand",region:"Global",r:"Stagwell's primary media and performance agency. David Ayre (Head of Programmatic Europe) is the UK priority target.",contacts:[{id:uid(),n:"David Ayre",tt:"Head of Programmatic, Europe",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/david-ayre-83677945/"},{id:uid(),n:"Alex Smith Payne",tt:"EMEA Planning and Performance Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/alex-smith-payne-77a14059/"},{id:uid(),n:"Ivy Liu",tt:"Programmatic Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/-ivy-liu/"},{id:uid(),n:"Steven Sinatra",tt:"Senior Director, Digital Media",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Mike Karam",tt:"CSO, Global Solutions",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Glenn Ebert",tt:"VP, Head of Strategic Planning UK",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/glennebert/"},{id:uid(),n:"Maya Helfgott",tt:"Global Director BI and Data Engineering",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Kim Davis",tt:"EVP, Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/kim-davis-194433103/"},{id:uid(),n:"Anne Padula",tt:"Director, Media Research",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/anne-padula-6b73774/"},{id:uid(),n:"Poppy Burr Brown",tt:"Growth Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/poppy-burr-brown-59654ba8/"},{id:uid(),n:"Andrew Pichaiwatkomol",tt:"Associate Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/andrew-pichaiwatkomol-729a103a/"}]},
+  {id:uid(),c:"Posterscope",t:1,cat:"HoldCo brand",region:"UK",r:"Dentsu's OOH specialist. Russell Smither (Head of Research and Insight) maps directly to Kogenta's data proposition.",contacts:[{id:uid(),n:"Tim Sapsford",tt:"Managing Director",e:"tim.sapsford@posterscope.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Russell Smither",tt:"Head of Research and Insight",e:"russell.smither@posterscope.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Katy Hindley",tt:"Group Innovation Director",e:"katy.hindley@posterscope.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Andy Matthews",tt:"Director of Trading",e:"andy.matthews@posterscope.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Catherine O Leary",tt:"Planning and Buying Director",e:"catherine.oleary@posterscope.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Tom Murrihy",tt:"Planning and Buying Director",e:"tom.murrihy@posterscope.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Kinetic",t:1,cat:"HoldCo brand",region:"UK",r:"WPP's global OOH specialist. Location intelligence and movement data sit at the core of their planning proposition.",contacts:[{id:uid(),n:"Nicole Lonsdale",tt:"Chief Client Officer",e:"nicole.lonsdale@kineticww.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Lucy Cutter",tt:"Head of Planning",e:"lucy.cutter@kineticww.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Sarah Harding",tt:"Insight Director",e:"sarah.harding@kineticww.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Nick Parker",tt:"Chief Operating Officer, Global",e:"nick.parker@kineticww.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Helen Patel",tt:"Senior Trading Account Director",e:"helen.patel@kineticww.com",inf:"ch",stage:"identified",li:""}]},
+  {id:uid(),c:"SMG (Shopper Media Group)",t:1,cat:"HoldCo brand",region:"UK",r:"Operates retail media networks including Co-op. Named in Kogenta's active Co-op Media Network pitch.",contacts:[{id:uid(),n:"Katie Streeter Hurle",tt:"Chief Executive Officer",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/katie-streeter-hurle-b428701b/"},{id:uid(),n:"Ollie Shayer",tt:"Senior Director, Global Strategy and Innovation",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/ollie-shayer-77693ba/"},{id:uid(),n:"John Mathieson",tt:"Group Managing Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/john-mathieson-2545743/"},{id:uid(),n:"Marcus Ingleby",tt:"Senior Strategy Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/marcus-ingleby/"},{id:uid(),n:"Stephanie Keating",tt:"Senior Agency Director, Boots Media Group",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/stephanie-keating-69018238/"},{id:uid(),n:"Kate Birtwistle",tt:"Business Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/kbirtwistle/"},{id:uid(),n:"Forbes Campbell",tt:"Group Partnership Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/forbes-campbell-86196230/"},{id:uid(),n:"Rebecca Dixon",tt:"Group Partnership Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/rebecca-dixon-0144742b/"},{id:uid(),n:"Josh Baines",tt:"Media Innovation Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/jfbaines/"},{id:uid(),n:"Major Steadman",tt:"Head of Strategy and Creative",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/majorsteadman/"},{id:uid(),n:"Matt Hinton",tt:"Group Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/matt-hinton123/"},{id:uid(),n:"Uche Ofili",tt:"Director of Agency Partnerships",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/uche-ofili-91630025/"},{id:uid(),n:"Lee LeFeuvre",tt:"Interim Chief Executive Officer",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/lee-lefeuvre-78a8b029/"}]},
+
+  // - INDEPENDENT AGENCIES -
+  {id:uid(),c:"the7stars",t:1,cat:"Independent agency",region:"UK",r:"Britain's largest truly independent media agency. Esme Wood (Head of Programmatic) and Adam Chugg (Head of Data and Technology) are strong entry points.",contacts:[{id:uid(),n:"Esme Wood",tt:"Head of Programmatic",e:"esme.wood@the7stars.co.uk",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/esmewood/"},{id:uid(),n:"Adam Chugg",tt:"Head of Data and Technology",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/adam-chugg-7b805253/"},{id:uid(),n:"Jonathan Harrison",tt:"Head of Digital Strategy",e:"jonathan.harrison@the7stars.co.uk",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/j-harrison430/"},{id:uid(),n:"Chris Gilfoy",tt:"Chief Strategy Officer",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/chrisgilfoy/"},{id:uid(),n:"Billy Ryan",tt:"Head of Analytics and Effectiveness",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/billy-ryan-78850343/"},{id:uid(),n:"Lewis Shaw",tt:"Managing Partner, Investment and Commercial",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/lewis-shaw-14562711/"},{id:uid(),n:"Nick Maddison",tt:"Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/nick-maddison-2678049/"},{id:uid(),n:"Jake Ferguson",tt:"Planning Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/jacob-ferguson-a49042a2/"},{id:uid(),n:"Sam Storey",tt:"Client Planning Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/samuelrstorey/"},{id:uid(),n:"Lauren Fishwick",tt:"Planning Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/lauren-fishwick-b5268444/"},{id:uid(),n:"Caroline Tucker",tt:"Joint Head of Planning",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/carolineknott/"},{id:uid(),n:"Lucy Mills",tt:"Programmatic Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/lucy-mills-001b82174/"},{id:uid(),n:"Kate Cooper",tt:"Activation Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/kate-cooper-17283392/"},{id:uid(),n:"Helena Maidlow",tt:"Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/helena-maidlow-024347172/"},{id:uid(),n:"Nene Harrison",tt:"Client Commercial Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/neneharrison/"}]},
+  {id:uid(),c:"Goodstuff",t:1,cat:"Independent agency",region:"UK",r:"Award-winning independent. Dan Perry (Head of Digital Planning) and Callum Chaundy (Group OOH Director) are primary targets.",contacts:[{id:uid(),n:"Dan Perry",tt:"Head of Digital Planning",e:"dan@goodstuff.co.uk",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/dan-perry-1b1a1938/"},{id:uid(),n:"Callum Chaundy",tt:"Group OOH Director",e:"callum.chaundy@goodstuff.co.uk",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/callum-chaundy-a2566459/"},{id:uid(),n:"Peter Hinton",tt:"Group Planning Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/peter-hinton-55934956/"},{id:uid(),n:"Simon Wilden",tt:"Exec Director, Media Planning",e:"simon@goodstuff.co.uk",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/simon-wilden-b0309a4/"},{id:uid(),n:"Dan Shepherd",tt:"Head of Digital Investment",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/dan-shepherd-2a297984/"},{id:uid(),n:"Stuart Hall",tt:"Head of Trading",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/stuart-hall-38871823/"},{id:uid(),n:"Ed Feast",tt:"Managing Partner, Growth",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/edfeast/"},{id:uid(),n:"Ella Basra",tt:"Group Digital Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/ella-basra-711651169/"},{id:uid(),n:"Laura Moorcraft",tt:"Managing Director, G-Force",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/laura-moorcraft-23460441/"},{id:uid(),n:"Christopher Sloane",tt:"Managing Partner",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/sloanechris/"},{id:uid(),n:"Izzy Rhys-Davies",tt:"Managing Partner, Client Services",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/izzythompson/"},{id:uid(),n:"Felicity Bramald",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/felicity-bramald-b3934629/"},{id:uid(),n:"Deborah Batchelor",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/dbatchelor94/"},{id:uid(),n:"Jessica Bernard",tt:"Group Audio Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/jessica-bernard-15953551/"},{id:uid(),n:"Emma Williams",tt:"Group Partnerships Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/emmavictoriashort/"}]},
+  {id:uid(),c:"Medialab",t:1,cat:"Independent agency",region:"UK",r:"Campaign's Independent Media Agency of the Year 2024. Will Davis (CDO) and Adam Cunnington (Head of Data and Engineering) are the priority targets.",contacts:[{id:uid(),n:"Will Davis",tt:"Chief Data Officer",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/will-davis-53665913/"},{id:uid(),n:"Adam Cunnington",tt:"Head of Data and Engineering",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/adam-cunnington-33276646/"},{id:uid(),n:"Eleanor Hill",tt:"Director of Digital Performance",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/eleanor-rose-hill/"},{id:uid(),n:"Noel McGarrell",tt:"Director of Effectiveness",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/noel-mcgarrell-2225014b/"},{id:uid(),n:"Marcus Orme",tt:"CEO",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/marcus-orme-965a3514/"},{id:uid(),n:"Georgia Cunningham",tt:"Digital Business Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/georgiacunningham/"},{id:uid(),n:"Jonathan Manning",tt:"Director of Advanced TV",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/jonathan-manning-457ba412/"},{id:uid(),n:"Kate Pigden",tt:"Planning Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/kate-pigden-11039bb9/"},{id:uid(),n:"George Gwilliam",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/george-gwilliam-1533224a/"},{id:uid(),n:"Renuke Samarasinghe",tt:"Group Business Director",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/renuke-samarasinghe-a3a5616/"},{id:uid(),n:"John Dobbs",tt:"Business Director, Client Planning",e:"",inf:"inf",stage:"identified",li:"https://www.linkedin.com/in/john-dobbs-0a977222/"},{id:uid(),n:"Maleehah Choudhry",tt:"Digital Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/maleehah-choudhry-4b261a1b2/"},{id:uid(),n:"Maddy Buchanan",tt:"Senior Account Director",e:"",inf:"ch",stage:"identified",li:"https://www.linkedin.com/in/maddybuchanan/"},{id:uid(),n:"Steve Parker",tt:"Executive Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/steve-parker-0a68a68/"},{id:uid(),n:"Alex Kirk",tt:"Director",e:"",inf:"dm",stage:"identified",li:"https://www.linkedin.com/in/kirkalex/"}]},
+  {id:uid(),c:"Talon Outdoor",t:1,cat:"Independent agency",region:"UK",r:"Largest independent OOH/DOOH specialist in the UK. Direct buyer of location intelligence for audience planning and measurement.",contacts:[{id:uid(),n:"Eric Newnham",tt:"Co-Founder and Group CEO",e:"eric.newnham@talonoutdoor.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Nicola Fox",tt:"Head of Programmatic",e:"nicola.fox@talonoutdoor.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Emily Alcorn",tt:"Head of Insight",e:"emily.alcorn@talonoutdoor.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Jo Jackson",tt:"Head of Compass",e:"jo.jackson@talonoutdoor.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Sophie Pinto Del Rio",tt:"Group Chief Strategy Officer",e:"sophie.pemberton@talonoutdoor.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Luke Willbourn",tt:"Managing Director, UK",e:"luke.willbourn@talonoutdoor.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Sarah Parkes",tt:"Chief Sales and Marketing Officer",e:"sarah.parkes@talonoutdoor.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"MiQ Digital",t:1,cat:"Independent agency",region:"UK",r:"Independent programmatic specialist and existing Kogenta credibility signal.",contacts:[{id:uid(),n:"Frederica Turner",tt:"Managing Director, UK",e:"frederica.turner@miqdigital.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Tom Carr",tt:"Group Agency Director, International",e:"tom@miqdigital.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Gag Sahota",tt:"Group Agency Director",e:"gag@miqdigital.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Raj Mahon",tt:"Director of Client Partnerships",e:"raj@miqdigital.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Paulina Stankiewicz",tt:"Group Account Management Director",e:"paulina.stankiewicz@miqdigital.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Bountiful Cow",t:1,cat:"Independent agency",region:"UK",r:"Independent with strong planning culture and effectiveness focus.",contacts:[{id:uid(),n:"Jessica Treasure",tt:"Head of Strategy",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Sam Barton",tt:"Head of Insight and Effectiveness",e:"sam.barton@bountifulcow.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Eleni Read",tt:"Head of Digital",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Liz Turgut",tt:"Planning Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Oliver Clarke",tt:"Head of Planning",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Willis Annison",tt:"Digital Performance Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Zoe Haywood",tt:"Managing Partner",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"George MacKean",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Republic of Media",t:1,cat:"Independent agency",region:"UK",r:"Edinburgh-based, one of the largest independents outside London.",contacts:[{id:uid(),n:"Simon Crunden",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Leigh Herbert",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Clare Elder",tt:"Director of Strategy",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Francesca Coia",tt:"Business Director, Digital Strategy and Innovation",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Claire Mathieson",tt:"Head of Planning",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Hannah Jones",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Emily Bryson",tt:"Digital Account Director",e:"",inf:"ch",stage:"identified",li:""},{id:uid(),n:"George Frielick",tt:"Business Director",e:"",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"The Specialist Works",t:1,cat:"Independent agency",region:"UK",r:"Major independent with strong direct response and performance media heritage.",contacts:[{id:uid(),n:"Kate Brinkley",tt:"Head of Digital Planning",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Alexandra Mottershead",tt:"Managing Partner, Planning",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Lee Baring",tt:"Managing Director",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Tim Jones",tt:"Head of Digital Delivery",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Matt Whelan",tt:"Managing Partner",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Rob Handley",tt:"Online Video and Display Director",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"James Tremain",tt:"Online Performance Director",e:"",inf:"inf",stage:"identified",li:""}]},
+
+  // -
+  // TIER 2: Grocery/FMCG | DOOH/OOH | Market Research | CTV
+  // -
+
+  // - GROCERY / FMCG -
+  {id:uid(),c:"Co-operative Group",t:2,cat:"Grocery / FMCG",region:"UK",r:"At the centre of Kogenta's Co-op Media Network pitch. Mandip Mann and Amanda Jennings are the most relevant client-side contacts.",contacts:[{id:uid(),n:"Mel Matson",tt:"Director of Customer Proposition and Communications",e:"mel.matson@coop.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Amanda Jennings",tt:"Director of Marketing Communications, Food",e:"amanda.jennings@coop.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Mandip Mann",tt:"Head of Marketing, Digital and CX",e:"mandip.mann@co-operative.coop",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Tesco",t:2,cat:"Grocery / FMCG",region:"UK",r:"UK's largest grocer and home of Clubcard. Tom Mardon (Head of Media and Campaign Planning) is the most direct target.",contacts:[{id:uid(),n:"Tom Mardon",tt:"Head of Media and Campaign Planning",e:"tom.mardon@tesco.com",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Tash Whitmey",tt:"Group Loyalty, Membership and CRM Director",e:"tash.whitmey@tesco.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Simon Threadkell",tt:"Group Marketing Director",e:"simon.threadkell@tesco.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Sainsbury's",t:2,cat:"Grocery / FMCG",region:"UK",r:"Second largest UK grocer with Nectar loyalty data and an active retail media network.",contacts:[{id:uid(),n:"Mark Given",tt:"Chief Marketing Officer",e:"mark.given@sainsburys.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Sam Burston",tt:"Chief Digital Officer",e:"sam.burston@sainsburys.co.uk",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Ocado Retail",t:2,cat:"Grocery / FMCG",region:"UK",r:"Ben O'Mahoney (Adtech and Data Partnerships Lead) is a direct match for a Kogenta conversation.",contacts:[{id:uid(),n:"Ben O'Mahoney",tt:"Adtech and Data Partnerships Lead",e:"ben.omahoney@ocadoretail.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Boots UK",t:2,cat:"Grocery / FMCG",region:"UK",r:"Major health and beauty retailer. Pete Markey (CMO) and Stephanie Taylor (Head of Media Strategy and Planning) are the most relevant targets.",contacts:[{id:uid(),n:"Pete Markey",tt:"Chief Marketing Officer",e:"peter.markey@boots.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Stephanie Taylor",tt:"Head of Media Strategy and Planning",e:"stephanie.taylor@boots.co.uk",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Marks and Spencer",t:2,cat:"Grocery / FMCG",region:"UK",r:"Major retailer with Sparks loyalty and growing retail media ambitions.",contacts:[{id:uid(),n:"Anna Braithwaite",tt:"Marketing Director",e:"anna.braithwaite@marks-and-spencer.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Danielle Papagapiou",tt:"Director of Customer Loyalty",e:"danielle.papagapiou@marksandspencer.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Waitrose",t:2,cat:"Grocery / FMCG",region:"UK",r:"Premium grocery retailer, part of John Lewis Partnership.",contacts:[{id:uid(),n:"Charlotte Lock",tt:"Pan-Partnership Customer Director, JLP",e:"charlotte.lock@waitrose.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Emily Wells",tt:"Head of Loyalty",e:"emily.wells@waitrose.co.uk",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Asda",t:2,cat:"Grocery / FMCG",region:"UK",r:"Major UK grocer with growing retail media ambitions.",contacts:[{id:uid(),n:"David Hills",tt:"Chief Customer Officer",e:"david.hills@asda.co.uk",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Morrisons",t:2,cat:"Grocery / FMCG",region:"UK",r:"Major UK grocer with Morrisons More loyalty card and a growing retail media network.",contacts:[{id:uid(),n:"Rachel Eyre",tt:"Chief Customer and Marketing Officer",e:"rachel.eyre@morrisonsplc.co.uk",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Lidl GB",t:2,cat:"Grocery / FMCG",region:"UK",r:"Discount grocer. Joanna Gomer (Head of Campaigns and Media) is useful for store catchment planning conversations.",contacts:[{id:uid(),n:"Joanna Gomer",tt:"Head of Campaigns and Media",e:"joanna.gomer@lidl.co.uk",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Aldi",t:2,cat:"Grocery / FMCG",region:"UK",r:"Discount grocer. Nick Ridley (Group Director of Marketing and Communications) is the senior target for store location intelligence conversations.",contacts:[{id:uid(),n:"Nick Ridley",tt:"Group Director of Marketing and Communications",e:"nick.ridley@aldi.co.uk",inf:"dm",stage:"identified",li:""}]},
+
+  // - DOOH / OOH -
+  {id:uid(),c:"Ocean Outdoor",t:2,cat:"DOOH / OOH",region:"UK",r:"Premium digital OOH owner with strong interest in audience measurement and location data to enhance their DOOH proposition.",contacts:[{id:uid(),n:"Tim Bleakley",tt:"CEO",e:"tim.bleakley@oceanoutdoor.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Richard Malton",tt:"Chief Marketing Officer",e:"richard.malton@oceanoutdoor.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Clear Channel UK",t:2,cat:"DOOH / OOH",region:"UK",r:"Major OOH media owner with programmatic DOOH capability.",contacts:[{id:uid(),n:"Richard Bon",tt:"UK MD and Europe Commercial Lead",e:"richard.bon@clearchannel.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Ben Hope",tt:"Marketing Director",e:"ben.hope@clearchannel.co.uk",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"JCDecaux UK",t:2,cat:"DOOH / OOH",region:"UK",r:"World's largest OOH media owner. Their SmartBRICS data platform has direct integration potential with Kogenta's movement and audience indices.",contacts:[{id:uid(),n:"Spencer Berwin",tt:"Co-CEO, UK",e:"spencer.berwin@jcdecaux.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Nicki Barnard",tt:"Head of Planning",e:"nicki.barnard@jcdecaux.co.uk",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Helen Slaven",tt:"Chief Commercial Officer",e:"helen.slaven@jcdecaux.co.uk",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Global (Radio and OOH)",t:2,cat:"DOOH / OOH",region:"UK",r:"Media owner operating outdoor and radio. Global's outdoor estate and DAX programmatic audio platform create dual entry points for Kogenta location data.",contacts:[{id:uid(),n:"Mike Gordon",tt:"CEO",e:"mike.gordon@global.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Charlie Sherwood",tt:"Chief Commercial Officer, Outdoor",e:"charlie.sherwood@global.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Rapport Outdoor",t:2,cat:"DOOH / OOH",region:"UK",r:"IPG's OOH specialist.",contacts:[{id:uid(),n:"Chris Marjoram",tt:"Managing Director, UK and Europe",e:"chris.marjoram@rapportww.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Nicola Wallace",tt:"Head of Planning",e:"nicola.wallace@rapportww.com",inf:"inf",stage:"identified",li:""}]},
+
+  // - MARKET RESEARCH -
+  {id:uid(),c:"Kantar",t:2,cat:"Market Research",region:"UK",r:"One of the world's largest data and insights companies. Dom Boyd (MD Marketing Effectiveness) is a strong target for a data partnership or co-sell conversation.",contacts:[{id:uid(),n:"Dom Boyd",tt:"MD, UK Insights and Marketing Effectiveness",e:"dom.boyd@kantar.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Mark Standley",tt:"MD, Analytics, UK and Ireland",e:"mark.standley@kantar.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Amy Cashman",tt:"CEO, Insights Division, UK and Ireland",e:"amy.cashman@kantar.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Nielsen",t:2,cat:"Market Research",region:"UK",r:"Global measurement and analytics company. Nielsen's audience measurement and retail data functions have strong synergy with Kogenta's movement and geo-contextual layer.",contacts:[{id:uid(),n:"Barb Bharel",tt:"Managing Director, UK",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Imran Choudhury",tt:"VP, Commercial Analytics, UK",e:"",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Ipsos",t:2,cat:"Market Research",region:"UK",r:"Global market research firm. Ipsos' media and advertising measurement divisions overlap with Kogenta's audience and effectiveness proposition.",contacts:[{id:uid(),n:"Kelly Beaver",tt:"CEO, UK and Ireland",e:"kelly.beaver@ipsos.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"WARC",t:2,cat:"Market Research",region:"UK",r:"Global authority on advertising effectiveness and marketing intelligence. A WARC data partnership would give Kogenta significant credibility in the UK agency market.",contacts:[{id:uid(),n:"Paul Coxhill",tt:"CEO",e:"paul.coxhill@warc.com",inf:"dm",stage:"identified",li:""}]},
+
+  // - CTV -
+  {id:uid(),c:"LG Ads",t:2,cat:"CTV",region:"UK",r:"LG's connected TV advertising platform operating across ACR data and programmatic CTV inventory. Geo-contextual audience data from Kogenta is highly relevant for audience targeting and measurement on LG's CTV estate.",contacts:[{id:uid(),n:"Siddhart Dabhade",tt:"Managing Director, International",e:"siddhart.dabhade@lgads.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Puja Bhatt",tt:"VP, Data Partnerships",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Tony Marlow",tt:"CMO",e:"tony.marlow@lgads.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Samsung Ads",t:2,cat:"CTV",region:"UK",r:"Samsung's advertising platform operating across smart TV, ACR data and programmatic CTV inventory. Movement and location data from Kogenta can enhance Samsung Ads' audience targeting and geo-contextual activation.",contacts:[{id:uid(),n:"Alex Hole",tt:"VP and GM, Europe",e:"alex.hole@samsung.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Suhail Bhat",tt:"Head of Agency Sales, UK",e:"",inf:"inf",stage:"identified",li:""},{id:uid(),n:"Tim Perry",tt:"Head of Data Partnerships, UK",e:"",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Channel 4",t:2,cat:"CTV",region:"UK",r:"UK broadcaster with All 4 AVOD platform and strong programmatic CTV capability. A data integration or co-sell conversation with Channel 4's data-driven advertising team.",contacts:[{id:uid(),n:"Zaid Al-Zaidy",tt:"Chief Commercial Officer",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Jonathan Lewis",tt:"Chief Revenue Officer",e:"jonathan.lewis@channel4.co.uk",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"ITV",t:2,cat:"CTV",region:"UK",r:"UK's largest commercial broadcaster with ITVX streaming platform and Planet V programmatic platform. Location and movement data can enhance ITVX audience targeting propositions.",contacts:[{id:uid(),n:"Kelly Williams",tt:"Managing Director, Commercial",e:"kelly.williams@itv.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Simon Daglish",tt:"Deputy Managing Director, Commercial",e:"simon.daglish@itv.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Sky Media",t:2,cat:"CTV",region:"UK",r:"Sky's advertising sales and data business with AdSmart addressable TV capability. Kogenta's geo-contextual data can enhance Sky AdSmart's household-level targeting for retail and FMCG clients.",contacts:[{id:uid(),n:"Jamie West",tt:"Director of Sky Media",e:"jamie.west@skymedia.co.uk",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Gill Huber",tt:"Head of Agency Sales",e:"gill.huber@skymedia.co.uk",inf:"inf",stage:"identified",li:""}]},
+
+  // -
+  // TIER 3: Programmatic Vendors | Market Research
+  // -
+
+  // - PROGRAMMATIC VENDORS -
+  {id:uid(),c:"The Trade Desk",t:3,cat:"Programmatic vendor",region:"UK",r:"World's largest independent DSP. A Kogenta data segment integration with TTD's platform would unlock Kogenta audiences for activation across the full TTD client base.",contacts:[{id:uid(),n:"James Upson",tt:"VP, UK",e:"james.upson@thetradedesk.com",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Jack Bamberger",tt:"MD, Brand Partnerships",e:"jack.bamberger@thetradedesk.com",inf:"inf",stage:"identified",li:""}]},
+  {id:uid(),c:"Xandr (Microsoft Advertising)",t:3,cat:"Programmatic vendor",region:"UK",r:"Microsoft's programmatic platform. Xandr's curated marketplace and data marketplace are natural homes for Kogenta movement-derived audience segments.",contacts:[{id:uid(),n:"Rik van der Kooi",tt:"CVP, Advertising",e:"",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"PubMatic",t:3,cat:"Programmatic vendor",region:"UK",r:"Global SSP with strong programmatic marketplace and data activation capabilities. A segment integration would make Kogenta audiences available across PubMatic's supply.",contacts:[{id:uid(),n:"Emma Newman",tt:"CRO, EMEA",e:"emma.newman@pubmatic.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Magnite",t:3,cat:"Programmatic vendor",region:"UK",r:"Largest independent SSP. CTV and digital video focus creates an interesting overlap with Kogenta's location data for addressable CTV audience targeting.",contacts:[{id:uid(),n:"James Brown",tt:"Managing Director, UK",e:"james.brown@magnite.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"LiveRamp",t:3,cat:"Programmatic vendor",region:"UK",r:"Data connectivity and identity resolution platform. A LiveRamp integration would distribute Kogenta's movement-derived audiences across LiveRamp's entire ecosystem of DSPs and data buyers.",contacts:[{id:uid(),n:"Sophie Chesters",tt:"VP and GM, UK",e:"",inf:"dm",stage:"identified",li:""},{id:uid(),n:"Joe Lyons",tt:"SVP, International",e:"joe.lyons@liveramp.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Integral Ad Science",t:3,cat:"Programmatic vendor",region:"UK",r:"Ad verification and contextual intelligence platform. Kogenta's geo-contextual layer could complement IAS's context and brand safety signals for enhanced contextual targeting.",contacts:[{id:uid(),n:"Nick Morley",tt:"MD, EMEA",e:"nick.morley@integralads.com",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"DoubleVerify",t:3,cat:"Programmatic vendor",region:"UK",r:"Ad measurement and verification platform. Potential for a geo-contextual data integration to enhance DoubleVerify's audience quality and contextual activation tools.",contacts:[{id:uid(),n:"Mark Zagorski",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Index Exchange",t:3,cat:"Programmatic vendor",region:"UK",r:"Global SSP and programmatic marketplace. Data partnership conversations around geo-contextual audience activation.",contacts:[{id:uid(),n:"Andrew Casale",tt:"President and CEO",e:"",inf:"dm",stage:"identified",li:""}]},
+
+  // - MARKET RESEARCH (TIER 3) -
+  {id:uid(),c:"YouGov",t:3,cat:"Market Research",region:"UK",r:"UK data analytics and market research company. YouGov's panel-based data and segmentation tools have potential complementarity with Kogenta's movement data for richer audience profiling.",contacts:[{id:uid(),n:"Steve Hatch",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Mintel",t:3,cat:"Market Research",region:"UK",r:"Global market intelligence agency. Mintel's retail and consumer behaviour research overlaps with Kogenta's store-level movement and catchment data.",contacts:[{id:uid(),n:"Matt Crabbe",tt:"Director of Research, Asia Pacific and Global",e:"",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"Euromonitor",t:3,cat:"Market Research",region:"UK",r:"Global market research and business intelligence provider. Strong in retail and FMCG sector analysis, with potential for data enrichment partnerships using Kogenta movement data.",contacts:[{id:uid(),n:"Tim Kitchin",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""}]},
+  {id:uid(),c:"GfK",t:3,cat:"Market Research",region:"EU",r:"Global market research and data analytics company. GfK's purchase data and retail intelligence functions are complementary to Kogenta's movement data in EU markets.",contacts:[{id:uid(),n:"Peter Feld",tt:"CEO",e:"",inf:"dm",stage:"identified",li:""}]},
+];
+
+// - HELPERS -
+function tierLabel(t){return t===1?'Tier 1 - HoldCos & Agencies':t===2?'Tier 2 - FMCG, OOH, Research, CTV':'Tier 3 - Programmatic & Research';}
+function tierBadgeClass(t){return t===1?'t1-badge':t===2?'t2-badge':'t3-badge';}
+function tierDotClass(t){return t===1?'t1':t===2?'t2':'t3';}
+function infLabel(i){return i==='dm'?'Decision maker':i==='inf'?'Influencer':'Champion';}
+function infClass(i){return i==='dm'?'inf-dm':i==='inf'?'inf-inf':'inf-ch';}
+function allCats(){return['All',...new Set(DATA.map(d=>d.cat))];}
+function save(){
+  try{localStorage.setItem('kogenta-prospects-v4',JSON.stringify(DATA));}catch(e){}
+  document.getElementById('last-saved').textContent='Saved '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+function load(){
+  try{
+    const s=localStorage.getItem('kogenta-prospects-v4');
+    if(s){DATA=JSON.parse(s);}
+  }catch(e){}
+}
+
+// - TAB SWITCHING -
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// - STATE -
+let activeCat='All', activeTier='all', activeRegion='all';
+let editingCompanyId=null, editingContactCompanyId=null, editingContactId=null;
+let openCards={};
+
+// - FILTERS -
+function buildCatFilters(){
+  const el=document.getElementById('catFilters');
+  el.innerHTML=allCats().map(c=>`<button class="pill${c===activeCat?' active':''}" onclick="setCatFilter(this,'${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+}
+function setCatFilter(btn,cat){
+  activeCat=cat;
+  document.querySelectorAll('#catFilters .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function setTierFilter(btn,tier){
+  activeTier=tier;
+  document.querySelectorAll('#tierFilters .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function setRegionFilter(btn,region){
+  activeRegion=region;
+  document.querySelectorAll('#regionFilters .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+
+// - RENDER -
+function render(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  let filtered=DATA.filter(d=>{
+    const mc=activeCat==='All'||d.cat===activeCat;
+    const mt=activeTier==='all'||String(d.t)===activeTier;
+    const mr=activeRegion==='all'||d.region===activeRegion;
+    const mq=!q||d.c.toLowerCase().includes(q)||d.contacts.some(c=>c.n.toLowerCase().includes(q)||c.tt.toLowerCase().includes(q));
+    return mc&&mt&&mr&&mq;
+  });
+  document.getElementById('s-cos').textContent=DATA.length;
+  document.getElementById('s-contacts').textContent=DATA.reduce((s,d)=>s+d.contacts.length,0);
+  document.getElementById('s-t1').textContent=DATA.filter(d=>d.t===1).length;
+  document.getElementById('s-showing').textContent=filtered.length;
+  const main=document.getElementById('mainList');
+  if(!filtered.length){
+    main.innerHTML=`<div class="empty-state"><div style="font-size:32px">&#128269;</div><p>No companies match your filters.</p></div>`;
+    return;
+  }
+  main.innerHTML=filtered.map(d=>renderCompany(d)).join('');
+  filtered.forEach(d=>{
+    if(openCards[d.id]){
+      const r=document.getElementById('rat-'+d.id);
+      const ct=document.getElementById('ct-'+d.id);
+      const ch=document.getElementById('chev-'+d.id);
+      if(r)r.classList.add('open');
+      if(ct)ct.classList.add('open');
+      if(ch)ch.classList.add('open');
+    }
+  });
+  buildCatFilters();
+}
+
+function renderCompany(d){
+  const rows=d.contacts.map(c=>renderContact(d.id,c)).join('');
+  return `
+  <div class="company-card" id="card-${d.id}">
+    <div class="card-header" onclick="toggleCard('${d.id}',event)">
+      <span class="tier-dot ${tierDotClass(d.t)}"></span>
+      <span class="tier-badge ${tierBadgeClass(d.t)}">${tierLabel(d.t)}</span>
+      <span class="cat-badge">${d.cat}</span>
+      <span class="region-badge">${d.region||'UK'}</span>
+      <span class="company-name">${d.c}</span>
+      <span class="contact-count">${d.contacts.length} contact${d.contacts.length!==1?'s':''}</span>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn edit" onclick="openEditCompany('${d.id}')" title="Edit company">&#9998;</button>
+        <button class="icon-btn del" onclick="deleteCompany('${d.id}')" title="Delete company">&#215;</button>
+      </div>
+      <span class="chevron" id="chev-${d.id}">&#9660;</span>
+    </div>
+    <div class="rationale" id="rat-${d.id}">${d.r}</div>
+    <div class="contacts-section" id="ct-${d.id}">
+      <div class="contacts-header">
+        <span>Name</span><span>Title</span><span>Influence</span><span>Email / LinkedIn</span><span>Actions</span>
+      </div>
+      ${rows}
+      <div class="add-contact-row" id="add-row-${d.id}" style="display:none">
+        <input type="text" id="nc-name-${d.id}" placeholder="Full name">
+        <input type="text" id="nc-title-${d.id}" placeholder="Job title">
+        <select id="nc-inf-${d.id}"><option value="dm">Decision maker</option><option value="inf">Influencer</option><option value="ch">Champion</option></select>
+        <input type="email" id="nc-email-${d.id}" placeholder="Email address">
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-success btn-sm" onclick="commitAddContact('${d.id}')">Save</button>
+          <button class="btn btn-ghost btn-sm" onclick="cancelAddContact('${d.id}')">&#215;</button>
+        </div>
+      </div>
+      <div style="padding:8px 16px;border-top:1px dashed var(--border)">
+        <button class="btn btn-ghost btn-sm" onclick="showAddContactRow('${d.id}')">+ Add contact</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderContact(companyId,c){
+  const hasEmail=c.e&&c.e.trim()!=='';
+  const hasLi=c.li&&c.li.trim()!=='';
+  const emailOrLi=hasEmail
+    ? `<a href="mailto:${c.e}">${c.e}</a>`
+    : hasLi
+      ? `<a href="${c.li}" target="_blank" rel="noopener">LinkedIn -></a>`
+      : '<span class="na">not available</span>';
+  return `
+  <div class="contact-row" id="crow-${c.id}">
+    <span class="contact-name">${c.n}</span>
+    <span class="contact-title">${c.tt}</span>
+    <span><span class="inf-badge ${infClass(c.inf||'ch')}">${infLabel(c.inf||'ch')}</span></span>
+    <span class="contact-email ${!hasEmail&&!hasLi?'na':''}">${emailOrLi}</span>
+    <div class="row-actions">
+      <button class="icon-btn edit" onclick="openEditContact('${companyId}','${c.id}')" title="Edit">&#9998;</button>
+      <button class="icon-btn del" onclick="deleteContact('${companyId}','${c.id}')" title="Remove">&#215;</button>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id,e){
+  if(e.target.closest('.card-actions')) return;
+  openCards[id]=!openCards[id];
+  document.getElementById('rat-'+id).classList.toggle('open',openCards[id]);
+  document.getElementById('ct-'+id).classList.toggle('open',openCards[id]);
+  document.getElementById('chev-'+id).classList.toggle('open',openCards[id]);
+}
+
+// - COMPANY CRUD -
+function openAddCompany(){
+  editingCompanyId=null;
+  document.getElementById('modalTitle').textContent='Add company';
+  document.getElementById('f-name').value='';
+  document.getElementById('f-tier').value='1';
+  document.getElementById('f-cat').value='Media agency';
+  document.getElementById('f-region').value='UK';
+  document.getElementById('f-rationale').value='';
+  document.getElementById('companyModal').classList.add('open');
+}
+function openEditCompany(id){
+  editingCompanyId=id;
+  const d=DATA.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent='Edit company';
+  document.getElementById('f-name').value=d.c;
+  document.getElementById('f-tier').value=String(d.t);
+  document.getElementById('f-cat').value=d.cat;
+  document.getElementById('f-region').value=d.region||'UK';
+  document.getElementById('f-rationale').value=d.r;
+  document.getElementById('companyModal').classList.add('open');
+}
+function saveCompany(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name) return alert('Company name is required.');
+  if(editingCompanyId){
+    const d=DATA.find(x=>x.id===editingCompanyId);
+    d.c=name; d.t=parseInt(document.getElementById('f-tier').value);
+    d.cat=document.getElementById('f-cat').value;
+    d.region=document.getElementById('f-region').value;
+    d.r=document.getElementById('f-rationale').value;
+  } else {
+    DATA.push({id:uid(),c:name,t:parseInt(document.getElementById('f-tier').value),
+      cat:document.getElementById('f-cat').value,
+      region:document.getElementById('f-region').value,
+      r:document.getElementById('f-rationale').value,contacts:[]});
+  }
+  closeModal(); save(); render();
+}
+function deleteCompany(id){
+  const d=DATA.find(x=>x.id===id);
+  if(!confirm(`Delete "${d.c}" and all ${d.contacts.length} contacts?`)) return;
+  DATA=DATA.filter(x=>x.id!==id);
+  delete openCards[id];
+  save(); render();
+}
+function closeModal(){document.getElementById('companyModal').classList.remove('open');}
+
+// - CONTACT CRUD -
+function showAddContactRow(companyId){
+  document.getElementById('add-row-'+companyId).style.display='grid';
+  document.getElementById('nc-name-'+companyId).focus();
+}
+function cancelAddContact(companyId){
+  document.getElementById('add-row-'+companyId).style.display='none';
+}
+function commitAddContact(companyId){
+  const n=document.getElementById('nc-name-'+companyId).value.trim();
+  if(!n) return alert('Name is required.');
+  const d=DATA.find(x=>x.id===companyId);
+  d.contacts.push({id:uid(),n,tt:document.getElementById('nc-title-'+companyId).value.trim(),
+    inf:document.getElementById('nc-inf-'+companyId).value,
+    e:document.getElementById('nc-email-'+companyId).value.trim(),
+    stage:'identified',li:''});
+  openCards[companyId]=true;
+  save(); render();
+}
+function openEditContact(companyId,contactId){
+  editingContactCompanyId=companyId; editingContactId=contactId;
+  const d=DATA.find(x=>x.id===companyId);
+  const c=d.contacts.find(x=>x.id===contactId);
+  document.getElementById('contactModalTitle').textContent='Edit contact';
+  document.getElementById('cf-name').value=c.n;
+  document.getElementById('cf-title').value=c.tt;
+  document.getElementById('cf-email').value=c.e||'';
+  document.getElementById('cf-inf').value=c.inf||'ch';
+  document.getElementById('cf-stage').value=c.stage||'identified';
+  document.getElementById('cf-li').value=c.li||'';
+  document.getElementById('contactModal').classList.add('open');
+}
+function saveContact(){
+  const n=document.getElementById('cf-name').value.trim();
+  if(!n) return alert('Name is required.');
+  const d=DATA.find(x=>x.id===editingContactCompanyId);
+  const c=d.contacts.find(x=>x.id===editingContactId);
+  c.n=n; c.tt=document.getElementById('cf-title').value.trim();
+  c.e=document.getElementById('cf-email').value.trim();
+  c.inf=document.getElementById('cf-inf').value;
+  c.stage=document.getElementById('cf-stage').value;
+  c.li=document.getElementById('cf-li').value.trim();
+  closeContactModal(); openCards[editingContactCompanyId]=true;
+  save(); render();
+}
+function deleteContact(companyId,contactId){
+  const d=DATA.find(x=>x.id===companyId);
+  const c=d.contacts.find(x=>x.id===contactId);
+  if(!confirm(`Remove ${c.n}?`)) return;
+  d.contacts=d.contacts.filter(x=>x.id!==contactId);
+  openCards[companyId]=true;
+  save(); render();
+}
+function closeContactModal(){document.getElementById('contactModal').classList.remove('open');}
+
+// - IMPORT / EXPORT -
+function exportData(){
+  // Flatten DATA into one row per contact; companies with no contacts get one row
+  const rows=[];
+  const esc=v=>(v==null?'':String(v)).replace(/"/g,'""');
+  rows.push(['company','tier','category','region','rationale','contact_name','contact_title','influence','email','linkedin','pipeline_stage'].join(','));
+  DATA.forEach(d=>{
+    if(d.contacts.length===0){
+      rows.push([d.c,d.t,d.cat,d.region||'UK',d.r,'','','','','',''].map(v=>'"'+esc(v)+'"').join(','));
+    } else {
+      d.contacts.forEach(c=>{
+        rows.push([d.c,d.t,d.cat,d.region||'UK',d.r,c.n,c.tt,c.inf||'ch',c.e||'',c.li||'',c.stage||'identified'].map(v=>'"'+esc(v)+'"').join(','));
+      });
+    }
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='kogenta-prospects-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const lines=ev.target.result.split(/\r?\n/).filter(l=>l.trim());
+      if(lines.length<2) throw new Error('CSV appears empty');
+      const parseRow=row=>{
+        const cols=[]; let cur='',inQ=false;
+        for(let i=0;i<row.length;i++){
+          const ch=row[i];
+          if(ch==='"'&&!inQ){inQ=true;}
+          else if(ch==='"'&&inQ&&row[i+1]==='"'){cur+='"';i++;}
+          else if(ch==='"'&&inQ){inQ=false;}
+          else if(ch===','&&!inQ){cols.push(cur);cur='';}
+          else{cur+=ch;}
+        }
+        cols.push(cur);
+        return cols;
+      };
+      const headers=parseRow(lines[0]).map(h=>h.trim().toLowerCase());
+      const idx=k=>headers.indexOf(k);
+      const map={};
+      lines.slice(1).forEach(line=>{
+        const cols=parseRow(line);
+        const get=k=>cols[idx(k)]||'';
+        const co=get('company'); if(!co) return;
+        if(!map[co]){
+          map[co]={id:uid(),c:co,t:parseInt(get('tier'))||1,
+            cat:get('category')||'',region:get('region')||'UK',
+            r:get('rationale')||'',contacts:[]};
+        }
+        const cname=get('contact_name');
+        if(cname){
+          map[co].contacts.push({id:uid(),n:cname,tt:get('contact_title'),
+            inf:get('influence')||'ch',e:get('email'),
+            li:get('linkedin'),stage:get('pipeline_stage')||'identified'});
+        }
+      });
+      DATA=Object.values(map);
+      save(); render();
+      alert('Imported '+DATA.length+' companies successfully.');
+    } catch(err){alert('Import failed: '+err.message);}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// - OUTREACH TEMPLATES -
+function renderTemplates(){
+  const grid=document.getElementById('templatesGrid');
+  grid.innerHTML=TEMPLATES.map(t=>`
+    <div class="template-card">
+      <div class="template-header">
+        <span class="template-title">${t.tier}</span>
+        <span class="inf-badge ${t.tierClass}">${t.audience}</span>
+      </div>
+      <div class="touch-list">
+        ${t.touches.map((touch,i)=>`
+          <div class="touch">
+            <div class="touch-num">${i+1}</div>
+            <div class="touch-body">
+              <div class="touch-label">${touch.label} &mdash; ${touch.timing}</div>
+              <div class="touch-text" id="touch-${t.tier.replace(/\s/g,'-')}-${i}">${touch.text}</div>
+              <button class="copy-btn" onclick="copyTouch('touch-${t.tier.replace(/\s/g,'-')}-${i}')">Copy</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyTouch(id){
+  const text=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.querySelector(`#${id} ~ .copy-btn`) || document.querySelector(`[onclick="copyTouch('${id}')"]`);
+    if(btn){btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1500);}
+  });
+}
+
+// - CLOSE MODALS ON OVERLAY CLICK -
+document.getElementById('companyModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('contactModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeContactModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeContactModal();}});
+
+// - INIT -
+load(); buildCatFilters(); render(); renderTemplates();
+</script>
+</body>
+</html>
